@@ -68,6 +68,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero[data-solto] .hero-palco { height: 200vh; height: 200lvh; }
 .hero[data-solto] .hero-filme { top: 50%; }
 .hero-filme::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgb(10 10 11 / .6), transparent); pointer-events: none; }
+.hero-pe { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+/* Só no computador: no celular o próprio deslizar já libera a trilha. */
+.hero-entrar { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero[data-cena] .hero-entrar { display: inline-flex; align-items: center; gap: 14px; flex: none; min-height: 64px; padding: 0 26px 0 30px; background: var(--preto); color: var(--branco); font-weight: 600; font-size: 20px; pointer-events: auto; animation: surgir .5s 1.2s backwards; }
+  .hero[data-cena] .hero-entrar:hover { background: var(--branco); color: var(--preto); }
+  .hero-entrar svg { width: 24px; height: 24px; }
+}
+@keyframes surgir { from { opacity: 0; } }
 .hero-frase span { display: block; }
 .hero-frase { padding-top: 22px; font-size: clamp(22px, 2.3vw, 38px); line-height: 1.2; letter-spacing: -0.02em; max-width: 25em; text-wrap: balance; }
 
@@ -288,6 +297,8 @@ html:has(.ficha[open]) { overflow: hidden; }
   .hero-molde { margin-bottom: calc(var(--lado) * .76); }
   .hero-molde svg + svg { left: 0; top: 114.9%; width: 100%; }
   .hero-frase { width: var(--lado); margin: 0 auto; font-size: 21px; text-wrap: balance; }
+  .hero-pe { flex-direction: column; align-items: stretch; gap: 18px; }
+  .hero[data-cena] .hero-entrar { width: var(--lado); margin: 0 auto; justify-content: space-between; } /* janela estreita no computador */
   .visor { padding-bottom: calc(100lvh - 100svh); }
   .splits { gap: 3px; height: 9px; }
   .visor-grade { height: 176px; grid-template-columns: 1fr 1fr; row-gap: 16px; grid-template-rows: auto 1fr; align-content: center; padding-top: 16px; }
@@ -323,6 +334,10 @@ html:has(.ficha[open]) { overflow: hidden; }
   .fecho-pe { flex-direction: column; align-items: flex-start; gap: 6px; }
   .fecho-pe .botao { padding: 0 22px; }
   .fecho-htc { margin: 18px 0 0; }
+}
+/* Janela estreita no computador: a marca encolhe para caber o botão. */
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-palco { --lado: min(100vw - 2 * var(--m), (100svh - 270px) / 1.76); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-chegada { display: none; }

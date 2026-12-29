@@ -5,7 +5,7 @@ import { PROVA, PROVA_DUPLA, relogio, SPLITS } from "../lib/dados";
 import { CENTRO, distancia, ponto, TOTAL } from "../lib/fio";
 import { COM_MOVIMENTO, gsap, ScrollTrigger, useGSAP } from "../lib/movimento";
 import { Filme } from "./Filme";
-import { Nome, Simbolo } from "./Marca";
+import { IconeSom, Nome, Simbolo } from "./Marca";
 
 const suave = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -226,6 +226,7 @@ export function Hero() {
         const FILME_EM = 2.2, PROVA_EM = 5.3;
         // A entrada move o texto de dentro e a rolagem move o parágrafo: quem rola antes da hora não deixa a frase para trás.
         tl.to(".hero-frase", { autoAlpha: 0, y: -30, duration: 0.4 }, 0)
+          .fromTo(".hero-entrar", { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -30, duration: 0.4, immediateRender: false }, 0)
           .to(e, { mergulho: 1, duration: 1.9, ease: "power1.inOut" }, 0)
           .to(e, { janela: 1, duration: 0.7 }, 0.12)
           .fromTo(".hero-filme video", { scale: 1.3 }, { scale: 1, duration: 1.9, ease: "power1.out" }, 0)
@@ -275,6 +276,22 @@ export function Hero() {
           if (ev.type === "pointerup" && dedo - ev.clientY > 20) irAoFilme();
         };
         armar();
+
+        // Computador: rodinha e trackpad não contam como gesto, e sem gesto o navegador deixa o filme mudo.
+        // A capa espera o primeiro clique ou tecla; quem tenta rolar antes vê o botão "Entrar" chamar.
+        const comMouse = matchMedia("(hover: hover) and (pointer: fine)").matches && !!navigator.userActivation;
+        const entrar = $(".hero-entrar"), semGesto = () => comMouse && !navigator.userActivation.hasBeenActive;
+        let chamada: Animation | undefined;
+        const segurar = (ev: WheelEvent) => {
+          if (!naCapa() || !semGesto() || ev.deltaY <= 0 || ev.ctrlKey) return;
+          ev.preventDefault();
+          if (chamada?.playState !== "running") chamada = entrar.animate([{ scale: 1 }, { scale: 1.16, background: "var(--branco)", color: "var(--preto)" }, { scale: 1 }], { duration: 520, easing: "ease-out" });
+        };
+        // Recarregar a página no meio da hero volta para a capa: o navegador esquece o gesto.
+        const recomecar = () => requestAnimationFrame(() => { if (semGesto() && !location.hash && window.scrollY < tl.scrollTrigger!.end) window.scrollTo({ top: 0, behavior: "instant" }); });
+        if (document.readyState === "complete") recomecar();
+        else window.addEventListener("load", recomecar, { once: true });
+        window.addEventListener("wheel", segurar, { passive: false });
         window.addEventListener("scroll", armar, { passive: true });
         window.addEventListener("wheel", pararViagem, { passive: true });
         palco.addEventListener("click", clicou);
@@ -290,6 +307,8 @@ export function Hero() {
           preso = false;
           pararViagem();
           palco.style.touchAction = "";
+          window.removeEventListener("load", recomecar);
+          window.removeEventListener("wheel", segurar);
           window.removeEventListener("scroll", armar);
           window.removeEventListener("wheel", pararViagem);
           palco.removeEventListener("click", clicou);
@@ -337,7 +356,10 @@ export function Hero() {
           <div className="hero-marca">
             <div className="hero-molde"><Simbolo /><Nome /></div>
           </div>
-          <p className="hero-frase"><span>O time que reúne os melhores atletas de HYROX do Brasil.</span></p>
+          <div className="hero-pe">
+            <p className="hero-frase"><span>O time que reúne os melhores atletas de HYROX do Brasil.</span></p>
+            <button type="button" className="hero-entrar">Entrar<IconeSom ligado /></button>
+          </div>
         </div>
         <Nome className="hero-nome" />
 

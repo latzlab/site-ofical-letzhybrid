@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { IconeSom } from "./Marca";
 
 type Fonte = { deitado: string; emPe: string };
 
@@ -103,7 +104,7 @@ export function Filme({ video, imagem, rotulo, className = "", adiantar = false,
       </video>
       {som && (
         <button type="button" className="filme-som" onClick={trocarSom} data-ligado={comSom || undefined}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" strokeLinejoin="round" />{comSom ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6" /> : <path d="m16 9.5 5 5m0-5-5 5" />}</svg>
+          <IconeSom ligado={comSom} />
           {comSom ? "Silenciar" : "Ligar o som"}
         </button>
       )}
