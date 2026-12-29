@@ -1,13 +1,14 @@
 {
   "trilha": "trilha-do-video-hero.mp4",
   "inicio": -0.2,
-  "fim": 27.4,
+  "fim": 31.62,
   "cenas": {
     "derik": { "congela": 1.922, "solta": 5.132, "troca": 5.46 },
     "cadu": { "congela": 6.19, "solta": 9.36, "troca": 9.885 },
     "bueno": { "congela": 10.426, "solta": 13.614, "troca": 14.14 },
     "bruno": { "congela": 14.664, "solta": 17.832, "troca": 18.36 },
     "ladeia": { "congela": 18.882, "solta": 22.069, "troca": 22.8 },
-    "igor": { "congela": 23.134, "solta": 26.353, "troca": 27.4 }
+    "igor": { "congela": 23.134, "solta": 26.353, "troca": 26.88 },
+    "machado": { "congela": 27.42, "solta": 30.61, "troca": 31.62 }
   }
 }

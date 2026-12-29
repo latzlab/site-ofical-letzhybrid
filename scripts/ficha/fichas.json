@@ -40,5 +40,12 @@
     "altura": 173, "peso": 80,
     "linhas": [["59:24", "Dupla mista", "Rio, nov 2026"], ["9º", "de 1.137 duplas", "2º na faixa 30 a 34"]],
     "fonte": "https://www.hyresult.com/result/LR3MS4JI5C9623"
+  },
+  {
+    "chave": "machado", "video": "Felipe Machado/felipe-machado-video1.mp4", "nome": ["Felipe", "Machado"],
+    "congela": 2.736, "rosto": 0.65,
+    "altura": null, "peso": null,
+    "linhas": [["59:51", "Dupla Pro", "Rio, nov 2026"], ["3º", "na faixa 40 a 44", "29º de 300 duplas"], ["3º", "Revezamento misto", "São Paulo, out 2026"]],
+    "fonte": "https://www.hyresult.com/result/LR3MS4JI5C9510 https://www.hyresult.com/result/LR3MS4JI5A0C6D"
   }
 ]
