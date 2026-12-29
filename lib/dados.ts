@@ -184,8 +184,43 @@ export const TIME: Atleta[] = [
     frase: "Resiliência!",
     album: [{ alt: "Luiz Felipe Nunes sorrindo no avanço com o saco de areia nos ombros", forma: 0.667 }],
   },
+  {
+    chave: "machado",
+    nome: ["Felipe", "Machado"],
+    foto: true,
+    lugar: "São Paulo, SP",
+    oficio: "Empresário",
+    desde: 2025,
+    instagram: "felipemachadooooo",
+    frase: "Calma, respira, agora mete marcha!",
+    resultado: {
+      prova: "HYROX Rio de Janeiro",
+      data: "nov 2026",
+      formato: "Dupla Pro",
+      dupla: "Jeisiel Guimarães",
+      tempo: "59:51",
+      posicao: 29,
+      largaram: 300,
+      faixa: "3º na faixa 40 a 44",
+      link: "https://www.hyresult.com/result/LR3MS4JI5C9510",
+      acumulado: [183, 427, 666, 830, 1099, 1327, 1586, 1718, 1995, 2241, 2527, 2628, 2899, 3091, 3376, 3591],
+      posicoes: [2, 5, 12, 29, 33, 28, 28, 23, 30, 28, 30, 29, 29, 29, 29, 29],
+    },
+    marcas: [
+      { valor: "3º", formato: "Revezamento misto", prova: "HYROX São Paulo, out 2026", nota: "1:01:38, com Vanessa Aud, Kerline Cardoso e Caíque Saraiva", link: "https://www.hyresult.com/result/LR3MS4JI5A0C6D" },
+    ],
+    album: [
+      { alt: "Felipe Machado empurrando o trenó durante a prova", forma: 0.667 },
+      { alt: "Felipe Machado saltando na linha de chegada", forma: 1.525 },
+      { alt: "Felipe Machado no SkiErg durante a prova", forma: 0.667 },
+      { alt: "Retrato de Felipe Machado de boné e capuz", forma: 0.667 },
+      { alt: "Felipe Machado correndo entre as estações da prova", forma: 0.667 },
+      { alt: "Felipe Machado correndo no parque, de óculos espelhados", forma: 0.804 },
+      { alt: "Felipe Machado de boné para trás, com o letreiro HYROX ao fundo", forma: 0.559 },
+      { alt: "Felipe Machado de perfil, no intervalo entre duas estações", forma: 0.667 },
+    ],
+  },
   { chave: "segantini", nome: ["Eduardo", "Segantini"] },
-  { chave: "machado", nome: ["Felipe", "Machado"] },
   { chave: "lino", nome: ["Matheus", "Lino"] },
   { chave: "ralph", nome: ["Ralph"] },
   { chave: "bedin", nome: ["Raphael", "Bedin"] },
@@ -194,11 +229,11 @@ export const TIME: Atleta[] = [
   { chave: "lisboa", nome: ["Ronald", "Lisboa"] },
 ];
 
-/** As linhas de resultado de um atleta: as escritas à mão ou a que vem do resultado com os 16 splits. */
-export function marcasDe({ marcas, resultado: r }: Atleta): Marca[] {
-  if (marcas || !r) return marcas ?? [];
+/** As linhas de resultado de um atleta: a que vem do resultado com os 16 splits e as escritas à mão. */
+export function marcasDe({ marcas = [], resultado: r }: Atleta): Marca[] {
+  if (!r) return marcas;
   const nota = `${r.posicao}º de ${r.largaram} ${r.dupla ? "duplas" : "atletas"}, ${r.faixa}${r.dupla ? `, com ${r.dupla}` : ""}`;
-  return [{ valor: r.tempo, formato: r.formato, prova: `${r.prova}, ${r.data}`, nota, link: r.link }];
+  return [{ valor: r.tempo, formato: r.formato, prova: `${r.prova}, ${r.data}`, nota, link: r.link }, ...marcas];
 }
 
 export const FUNDADORES = [
