@@ -41,13 +41,16 @@ export function Filme({ video, imagem, rotulo, className = "", adiantar = false,
     document.addEventListener("visibilitychange", conferir);
     calmo.addEventListener("change", mudou);
 
-    // Primeiro gesto na página: libera a trilha. Rolar com a roda do mouse não conta como gesto para o navegador.
-    const GESTOS = ["pointerup", "touchend", "keydown", "click"] as const;
+    // Primeiro gesto na página: libera a trilha, para o filme já abrir com som. Rolar com a roda do mouse não conta como gesto.
+    // No iPhone vale o dedo encostar na tela, mesmo que seja para rolar; quando ele sai depois de rolar, o Safari já recusa.
+    // No Android só vale o dedo sair sem ter rolado: por isso a capa conduz o primeiro deslizar (Hero.tsx).
+    const iphone = CSS.supports("-webkit-touch-callout", "none");
+    const GESTOS = ["touchstart", "pointerup", "touchend", "keydown", "click"] as const;
     const liberar = (ev: Event) => {
       if (!querSom.current || !v.muted || (ev.target as Element).closest?.(".filme button")) return;
-      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      if (ev.type === "touchstart" ? !iphone : navigator.userActivation && !navigator.userActivation.isActive) return;
       if (v.paused) {
-        // Ainda fora da tela: só destrava, para o filme já abrir com som (o Safari pede o gesto no próprio vídeo).
+        // Ainda fora da tela: só destrava, sem tocar nada (o Safari pede o gesto no próprio vídeo).
         if (!parou.current) v.muted = false;
         return;
       }

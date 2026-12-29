@@ -34,7 +34,7 @@ npm run htc                        # vídeo da sessão da HTC
 ```
 - Textos e momento do congelamento: `scripts/ficha/fichas.json`. Desenho e tempos do efeito: `scripts/ficha/ficha.html`. Som: `scripts/ficha/som.mjs`.
 - Filme da hero e trilha: `scripts/ficha/filme.json`. O som é só o de `trilha-do-video-hero.mp4`, sem o áudio dos atletas. Os tempos são segundos da música: cada atleta congela numa batida e solta três batidas depois. Para trocar a música, troque o arquivo, acerte os tempos e rode `npm run fichas -- --hero`.
-- O filme tenta abrir com som. O navegador só libera depois de um toque, clique ou tecla na página (rolar não conta): até lá ele toca mudo, com o botão "Ligar o som".
+- O filme abre com som. O navegador exige um gesto antes: no iPhone vale encostar o dedo na capa para rolar (`Filme.tsx`); no Android o primeiro deslizar da capa é conduzido pelo site, porque a rolagem normal não conta (`Hero.tsx`); no computador vale clique ou tecla, e clicar na capa leva ao filme. Quem só usa a roda do mouse pode ver o filme mudo, com o botão "Ligar o som".
 - Os vídeos prontos saem em `../Conteudo-Atletas/<atleta>/`, com `-com-ficha` no nome. Os originais não mudam.
 - Altura ou peso `null` não aparece na ficha.
 - Precisa de macOS (o recorte do atleta usa o Apple Vision), ffmpeg e Swift. O vídeo da HTC vem do projeto do HTC Ibirapuera; outra pasta: `HTC_VIDEOS=<pasta>`.

@@ -10,7 +10,10 @@
   --topo: 64px;
 }
 * { box-sizing: border-box; margin: 0; }
+/* O Safari do iPhone pinta as barras de cima e de baixo com a cor do html: ela acompanha a seção que está passando. */
 html { -webkit-text-size-adjust: 100%; background: var(--branco); color: var(--preto); }
+html[data-tom=limao] { background: var(--limao); }
+html[data-tom=preto] { background: var(--preto); }
 html { overflow-x: clip; } /* sem isto o corte do body passa para a tela, e o Chrome do Android alarga a página com o que está fora */
 body { font: 400 18px/1.45 var(--f-texto), system-ui, sans-serif; letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ul { list-style: none; padding: 0; }
@@ -61,8 +64,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero[data-cena] .hero-filme { display: none; }
 .hero[data-cena] .hero-filme:not([data-cheio]) button { visibility: hidden; }
 /* Sem WebGL a capa fica parada e o filme vem logo abaixo. */
-.hero:not([data-cena]) .hero-palco { height: 200vh; height: 200lvh; }
-.hero:not([data-cena]) .hero-filme { top: 50%; }
+.hero:not([data-cena], [data-solto]) .hero-filme { display: none; } /* antes de saber se há WebGL */
+.hero[data-solto] .hero-palco { height: 200vh; height: 200lvh; }
+.hero[data-solto] .hero-filme { top: 50%; }
 .hero-filme::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgb(10 10 11 / .6), transparent); pointer-events: none; }
 .hero-frase span { display: block; }
 .hero-frase { padding-top: 22px; font-size: clamp(22px, 2.3vw, 38px); line-height: 1.2; letter-spacing: -0.02em; max-width: 25em; text-wrap: balance; }
@@ -103,7 +107,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pular:focus-visible { opacity: 1; pointer-events: auto; background: var(--preto); color: var(--branco); padding: 12px; }
 
 /* ---------- Manifesto ---------- */
-.manifesto { padding: clamp(70px, 7vw, 120px) var(--m) clamp(100px, 13vw, 200px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: clamp(44px, 6vw, 96px); }
+.manifesto { background: var(--branco); padding: clamp(70px, 7vw, 120px) var(--m) clamp(100px, 13vw, 200px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: clamp(44px, 6vw, 96px); }
 .manifesto-texto { grid-column: 1 / 12; font-size: clamp(29px, 4.1vw, 66px); line-height: 1.1; letter-spacing: -0.035em; font-weight: 500; text-wrap: pretty; }
 .manifesto-lado { grid-column: 6 / 13; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
 .manifesto-lado p { color: var(--cinza-texto); text-wrap: pretty; }

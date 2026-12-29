@@ -6,6 +6,13 @@ import { ScrollTrigger, useGSAP } from "../lib/movimento";
 export function Topo() {
   const topo = useRef<HTMLElement>(null);
   useGSAP(() => {
+    // Link direto para uma seção (/#fundadores): o navegador desce antes de a hero ocupar o espaço dela, então repete no fim.
+    const alvo = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    const descer = () => requestAnimationFrame(() => { ScrollTrigger.refresh(); if (alvo) alvo.scrollIntoView({ behavior: "instant" }); });
+    if (alvo) {
+      if (document.readyState === "complete") descer();
+      else window.addEventListener("load", descer, { once: true });
+    }
     // Na capa ficam só a logo e a frase. O menu aparece quando o filme já tomou a tela.
     const capa = () => topo.current!.toggleAttribute("data-capa", scrollY < innerHeight * 0.62);
     capa();

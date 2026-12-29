@@ -50,7 +50,7 @@ export function Hero() {
         trigger: ".hero-filme", start: "top 32px", end: "bottom 32px",
         onToggle: (st) => { const d = document.documentElement.dataset; if (st.isActive) d.tom = d.tomNav = "preto"; else if (st.direction < 0) d.tom = d.tomNav = "limao"; },
       });
-      if (!cena) { filmeSolto(); return; }
+      if (!cena) { secao.dataset.solto = ""; filmeSolto(); return; }
       secao.dataset.cena = "";
 
       const nome = $<SVGSVGElement>(".hero-nome");
@@ -160,6 +160,9 @@ export function Hero() {
           const d = document.documentElement.dataset, esq = tom(largo ? 120 : 80), dir = tom(w - (largo ? 170 : 90));
           if (d.tom !== esq) d.tom = esq;
           if (d.tomNav !== dir) d.tomNav = dir;
+          // No iPhone o fundo da seção aparece atrás da barra do navegador, abaixo do palco.
+          const chao = `var(--${volta > 0 ? "branco" : e.imersao > 0.5 ? "preto" : "limao"})`;
+          if (preso && secao.style.background !== chao) secao.style.background = chao;
         }
 
 
@@ -220,7 +223,7 @@ export function Hero() {
           onUpdate: pedir,
         });
         // A logo cresce, o disco abre como janela para o filme e o filme toma a tela.
-        const PROVA_EM = 5.3;
+        const FILME_EM = 2.2, PROVA_EM = 5.3;
         // A entrada move o texto de dentro e a rolagem move o parágrafo: quem rola antes da hora não deixa a frase para trás.
         tl.to(".hero-frase", { autoAlpha: 0, y: -30, duration: 0.4 }, 0)
           .to(e, { mergulho: 1, duration: 1.9, ease: "power1.inOut" }, 0)
@@ -242,10 +245,60 @@ export function Hero() {
           .from(".hero-chegada .linha > span", { yPercent: 110, duration: 0.7, stagger: 0.1, ease: "power3.out" }, "chegada+=1.35")
           .from(".hero-chegada p", { autoAlpha: 0, y: 20, duration: 0.5 }, "chegada+=1.75")
           .set({}, {}, ">0.7");
+        // Da capa ao filme: clique ou toque na capa leva até ele. A rolagem normal continua valendo.
+        let viagem: gsap.core.Tween | undefined;
+        const naCapa = () => window.scrollY < 8;
+        const irAoFilme = () => {
+          const st = tl.scrollTrigger!, o = { y: window.scrollY };
+          viagem?.kill();
+          viagem = gsap.to(o, { y: st.start + (FILME_EM / tl.duration()) * (st.end - st.start), duration: 1.2, ease: "power2.out", onUpdate: () => window.scrollTo({ top: o.y, behavior: "instant" }) });
+        };
+        const palco = $(".hero-palco"), pararViagem = () => { viagem?.kill(); };
+        const clicou = () => { if (naCapa()) irAoFilme(); };
+
+        // Android: o Chrome só libera som quando o dedo sai da tela sem que ele mesmo tenha rolado a página.
+        // O primeiro deslizar na capa é conduzido aqui: acompanha o dedo e, ao soltar, segue até o filme já com a trilha.
+        const conduz = !CSS.supports("-webkit-touch-callout", "none") && !!navigator.userActivation;
+        let dedo = 0, partida = 0, puxando = false;
+        const armar = () => { palco.style.touchAction = conduz && naCapa() && !navigator.userActivation.hasBeenActive ? "pinch-zoom" : ""; };
+        const encostou = (ev: PointerEvent) => {
+          pararViagem();
+          puxando = ev.pointerType === "touch" && ev.isPrimary && palco.style.touchAction !== "";
+          dedo = ev.clientY;
+          partida = window.scrollY;
+        };
+        const puxou = (ev: PointerEvent) => { if (puxando && ev.isPrimary) window.scrollTo({ top: Math.max(0, partida + dedo - ev.clientY), behavior: "instant" }); };
+        const soltou = (ev: PointerEvent) => {
+          if (!puxando || !ev.isPrimary) return;
+          puxando = false;
+          palco.style.touchAction = "";
+          if (ev.type === "pointerup" && dedo - ev.clientY > 20) irAoFilme();
+        };
+        armar();
+        window.addEventListener("scroll", armar, { passive: true });
+        window.addEventListener("wheel", pararViagem, { passive: true });
+        palco.addEventListener("click", clicou);
+        palco.addEventListener("pointerdown", encostou);
+        palco.addEventListener("pointermove", puxou);
+        palco.addEventListener("pointerup", soltou);
+        palco.addEventListener("pointercancel", soltou);
+
         // Sair da aba e voltar no meio da página não pode deixar o rastro ligado.
         const soltar = () => { rapidez = 0; pedir(); };
         ScrollTrigger.addEventListener("scrollEnd", soltar);
-        return () => { preso = false; ScrollTrigger.removeEventListener("scrollEnd", soltar); };
+        return () => {
+          preso = false;
+          pararViagem();
+          palco.style.touchAction = "";
+          window.removeEventListener("scroll", armar);
+          window.removeEventListener("wheel", pararViagem);
+          palco.removeEventListener("click", clicou);
+          palco.removeEventListener("pointerdown", encostou);
+          palco.removeEventListener("pointermove", puxou);
+          palco.removeEventListener("pointerup", soltou);
+          palco.removeEventListener("pointercancel", soltou);
+          ScrollTrigger.removeEventListener("scrollEnd", soltar);
+        };
       });
       mm.add("(prefers-reduced-motion: reduce)", () => {
         e.desenho = 1;
