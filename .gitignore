@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+AGENTS.md
+.cache/
+
+# Só no computador: o repositório é público
+/dados/
+/trilha-do-video-hero.mp4
+/NOTAS-INTERNAS.md
+.DS_Store

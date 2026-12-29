@@ -1,0 +1,11 @@
+# Só o que o site precisa para compilar. Os originais e as ferramentas ficam no computador.
+node_modules
+.next
+.cache
+.env*
+*.tsbuildinfo
+/scripts
+/dados
+/trilha-do-video-hero.mp4
+/README.md
+/NOTAS-INTERNAS.md

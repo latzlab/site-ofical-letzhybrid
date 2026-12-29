@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=JetBrains+Mono:wght@500;800&display=block">
+<script src="/gsap.js"></script>
+<style>
+  :root { --limao: #c6ff00; --branco: #f3f3f1; --preto: #0a0a0b; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: var(--l); height: var(--a); overflow: hidden; background: var(--preto); color: var(--branco); }
+  .cena, .cena > *, .plano, .plano > * { position: absolute; inset: 0; }
+  .plano { transform-origin: 0 0; width: 1080px; height: 1920px; }
+  .plano img { width: 1080px; height: 1920px; display: block; }
+  #vulto { background: var(--limao); -webkit-mask: var(--fora) 0 0 / 100% 100%; }
+  #sombra { background: linear-gradient(to top, rgb(10 10 11 / .94) 8%, rgb(10 10 11 / .8) 44%, rgb(10 10 11 / 0) 66%); }
+  #clarao { background: var(--limao); }
+  .fatia { background: var(--quadro) var(--x0) var(--y0) / calc(1080px * var(--k0)) auto no-repeat; }
+  .ficha { inset: auto 84px auto 84px !important; bottom: 214px !important; }
+  [data-forma=celular] .ficha { bottom: 280px !important; }
+  /* Deitado: ficha à esquerda, atleta à direita. */
+  [data-forma=deitado] .ficha { inset: auto auto 116px 100px !important; width: 860px; }
+  [data-forma=deitado] #sombra { background: linear-gradient(to right, var(--preto) 35%, rgb(10 10 11 / .72) 48%, rgb(10 10 11 / 0) 68%), linear-gradient(to top, rgb(10 10 11 / .5), rgb(10 10 11 / 0) 30%); }
+  .regua { height: 4px; background: var(--branco); transform-origin: 0 50%; }
+  .dupla { height: 12px; background: linear-gradient(var(--branco) 0 5px, transparent 5px 8px, var(--branco) 8px 11px); transform-origin: 0 50%; }
+  .t { font-family: Archivo; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.022em; }
+  .m { font-family: "JetBrains Mono"; font-weight: 800; letter-spacing: -.05em; color: var(--limao); }
+  .corta { overflow: hidden; }
+  .nome { padding: 22px 0 14px; color: var(--limao); line-height: .93; white-space: nowrap; }
+  .nome .corta { padding-top: .05em; margin-top: -.05em; }
+  .nome span { display: inline-block; }
+  .linha { display: flex; align-items: center; gap: 30px; height: 124px; }
+  .linha .m { font-size: 98px; line-height: 1; white-space: nowrap; }
+  .linha .t { font-size: 36px; line-height: 1.12; letter-spacing: -.01em; white-space: nowrap; }
+  .linha .t small { display: block; font-size: 30px; color: #c9cbd0; }
+  .medida { flex: 1; display: flex; align-items: center; gap: 18px; }
+  .barra { width: 4px; height: 92px; background: var(--branco); }
+  .medida .m { font-size: 86px; }
+  .splits { display: flex; gap: 6px; height: 14px; margin-top: 20px; }
+  .splits i { flex: 3; background: #4a4b50; position: relative; overflow: hidden; }
+  .splits i:nth-child(even) { flex: 1; }
+  .splits i::after { content: ""; position: absolute; inset: 0; background: var(--limao); transform: scaleX(var(--k, 0)); transform-origin: 0 50%; }
+</style>
+<div class="cena">
+  <div class="plano" id="fundo"><img id="f1"><img id="f2"></div>
+  <div class="plano" id="atras"><div id="vulto"></div></div>
+  <div class="plano" id="frente"><img id="fora"></div>
+  <div class="plano" id="arrasto"></div>
+  <div id="fatias"></div>
+  <div id="sombra"></div>
+  <div class="ficha" id="ficha"></div>
+  <div id="clarao"></div>
+</div>
+<script>
+const DUR = 3;
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+window.montar = async ({ chave, nome, altura, peso, linhas, rosto, forma }) => {
+  // forma: { nome, l, a, base: { k, x, y } } · base é o corte do vídeo nesse formato (render.mjs usa o mesmo).
+  const LARG = forma.l, ALT = forma.a, base = forma.base, deitado = forma.nome === "deitado";
+  document.documentElement.dataset.forma = forma.nome;
+  for (const [n, v] of [["--l", `${LARG}px`], ["--a", `${ALT}px`], ["--k0", base.k], ["--x0", `${base.x}px`], ["--y0", `${base.y}px`]]) document.documentElement.style.setProperty(n, v);
+  const quadro = `/${chave}.png`, fora = `/${chave}-fora.png`;
+  document.documentElement.style.setProperty("--quadro", `url(${quadro})`);
+  document.documentElement.style.setProperty("--fora", `url(${fora})`);
+  for (const [s, u] of [["#f1", quadro], ["#f2", quadro], ["#fora", fora]]) { $(s).src = u; await $(s).decode(); }
+  $("#arrasto").innerHTML = [1, 2, 3, 4].map(() => `<img src="${quadro}">`).join("");
+  for (const i of $$("#arrasto img")) await i.decode();
+  $("#fatias").innerHTML = Array.from({ length: 9 }, () => '<div class="fatia" style="position:absolute;inset:0"></div>').join("");
+
+  const med = altura || peso ? `<div class="regua"></div><div class="linha">${[altura && [(altura / 100).toFixed(2).replace(".", ","), "Altura", "metros"], peso && [String(peso).replace(".", ","), "Peso", "quilos"]].filter(Boolean)
+    .map(([n, a, b]) => `<div class="medida"><div class="corta"><span class="m n" style="display:inline-block">${n}</span></div><div class="t r">${a}<small>${b}</small></div></div>`).join('<i class="barra"></i>')}</div>` : "";
+  $("#ficha").innerHTML = `<div class="dupla"></div><div class="nome t">${nome.map((n) => `<div class="corta"><span>${n}</span></div>`).join("")}</div>${med}` +
+    linhas.map(([n, a, b]) => `<div class="regua"></div><div class="linha"><div class="corta"><span class="m n" style="display:inline-block">${n}</span></div><div class="t r">${a}<small>${b}</small></div></div>`).join("") +
+    `<div class="dupla" style="transform-origin:0 50%"></div><div class="splits">${"<i></i>".repeat(16)}</div>`;
+  await document.fonts.load('900 100px Archivo'); await document.fonts.load('800 100px "JetBrains Mono"'); await document.fonts.ready;
+  // O nome ocupa a largura da ficha, como na referência.
+  const caixa = $(".nome"); caixa.style.fontSize = "100px";
+  const maior = Math.max(...$$(".nome span").map((s) => s.getBoundingClientRect().width));
+  caixa.style.fontSize = `${Math.min(176, 100 * $("#ficha").clientWidth / maior)}px`;
+
+  // Enquadramento: aproxima até o rosto ter presença e ficar acima da ficha.
+  const topo = $("#ficha").getBoundingClientRect().top;
+  const z = deitado ? Math.min(2.4, Math.max(1.15, 0.245 / rosto.h)) : Math.max(base.k * 1.06, Math.min(2.15, 0.175 / rosto.h));
+  const alvoX = deitado ? LARG * 0.7 : LARG / 2, alvoY = deitado ? ALT * 0.46 : Math.min(topo - rosto.h * 1920 * z * 0.62, ALT * 0.36);
+  const x = Math.min(deitado ? LARG * 0.35 : 0, Math.max(LARG - 1080 * z, alvoX - rosto.x * 1080 * z)); // deitado: a sombra cobre o lado vazio
+  // O pé da tela é preto atrás da ficha: a imagem pode subir além da borda para o queixo não ficar coberto.
+  const y = Math.min(0, Math.max(ALT * (deitado ? 1 : 0.8) - 1920 * z, alvoY - rosto.y * 1920 * z));
+  const T0 = { x: base.x, y: base.y, scale: base.k }, T1 = { x, y, scale: z };
+  const respira = (k) => ({ x: x - (alvoX - x) * (k - 1), y: y - (alvoY - y) * (k - 1), scale: z * k });
+
+  const tl = gsap.timeline({ paused: true });
+  const planos = ["#fundo", "#atras", "#frente"];
+  const E = 0.3, S = DUR - 0.27; // chegada e saída
+  gsap.set("#arrasto", T0);
+  tl.set("#fatias", { autoAlpha: 1 }, 0)
+    // Chega: clarão, tranco de lente e rastro.
+    .fromTo("#clarao", { opacity: 0.85 }, { opacity: 0, duration: 0.2, ease: "power2.out" }, 0)
+    .fromTo(planos, T0, { ...T1, duration: E, ease: "expo.out" }, 0)
+    .fromTo("#f2", { filter: "grayscale(1) contrast(1.15) brightness(.5)", opacity: 0 }, { opacity: 1, duration: 0.16 }, 0.03)
+    .fromTo("#vulto", { x: 0 }, { x: -20, duration: 0.28, ease: "back.out(2.4)" }, 0.1)
+    .fromTo("#sombra", { opacity: 0 }, { opacity: 1, duration: deitado ? 0.09 : 0.2 }, 0.05);
+  $$("#arrasto img").forEach((im, i) => tl.fromTo(im, { transformOrigin: `${rosto.x * 100}% ${rosto.y * 100}%`, scale: 1, opacity: 0.4 }, { scale: 1.25 + i * 0.22, opacity: 0, duration: 0.26, ease: "power2.out" }, 0));
+  // Falha de sinal: faixas do quadro fora do lugar por três quadros, na chegada e na saída.
+  let semente = 7; const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
+  $$(".fatia").forEach((f, i) => {
+    const a = i / 9 * 100, corte = `inset(${a}% 0 ${100 - a - 100 / 9}% 0)`;
+    gsap.set(f, { clipPath: corte, autoAlpha: 0 });
+    for (const [t, forca] of [[0.034, 130], [0.067, 70], [0.1, 0], [S + 0.1, 40], [S + 0.134, 110], [S + 0.168, 0]])
+      tl.set(f, { autoAlpha: forca && sorte() > 0.35 ? 1 : 0, x: (sorte() - 0.5) * 2 * forca }, t);
+  });
+  // Ficha: réguas correm, nome e números batem no lugar.
+  tl.from(".dupla, .regua", { scaleX: 0, duration: 0.3, ease: "expo.out", stagger: 0.05 }, 0.1)
+    .from(".barra", { scaleY: 0, duration: 0.3, ease: "expo.out" }, 0.34)
+    .fromTo(".splits", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, ease: "expo.out" }, 0.3)
+    .from(".nome span", { yPercent: 115, duration: 0.3, ease: "expo.out", stagger: 0.06 }, 0.16)
+    .from(".n", { yPercent: 115, duration: 0.28, ease: "expo.out", stagger: 0.09 }, 0.34)
+    .from(".r", { x: -46, opacity: 0, duration: 0.26, ease: "power3.out", stagger: 0.09 }, 0.4)
+    // Enquanto está parado, a câmera respira: o fundo anda menos que o atleta.
+    .to("#fundo", { ...respira(1.02), duration: S - E, ease: "none" }, E)
+    .to(["#atras", "#frente"], { ...respira(1.055), duration: S - E, ease: "none" }, E)
+    // Sai: a ficha recolhe e a lente volta ao quadro original, para o vídeo continuar sem pulo.
+    .to(".n, .nome span", { yPercent: -115, duration: 0.15, ease: "power3.in", stagger: 0.008 }, S - 0.06)
+    .to(".r", { opacity: 0, x: 40, duration: 0.12, ease: "power2.in" }, S - 0.04)
+    .to(".dupla, .regua, .splits", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.16, ease: "power3.in" }, S - 0.02)
+    .to(".barra", { scaleY: 0, duration: 0.1 }, S - 0.04)
+    .to("#sombra", { opacity: 0, duration: deitado ? 0.1 : 0.16 }, deitado ? S + 0.12 : S + 0.02)
+    .to("#vulto", { x: 0, duration: 0.1 }, S)
+    .to("#f2", { opacity: 0, duration: 0.14 }, S + 0.06)
+    .to(planos, { ...T0, duration: 0.22, ease: "power4.in" }, S)
+    .to("#clarao", { opacity: 0.4, duration: 0.04 }, S + 0.17)
+    .to("#clarao", { opacity: 0, duration: 0.06 }, S + 0.21);
+  const barras = $$(".splits i");
+  window.quadro = (t) => { tl.time(Math.min(t, DUR)); barras.forEach((b, i) => b.style.setProperty("--k", Math.min(1, Math.max(0, (t - 0.3) / (S - 0.36) * 16 - i)))); };
+  window.quadro(0);
+};
+</script>
