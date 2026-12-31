@@ -106,6 +106,7 @@ export const TIME: Atleta[] = [
     nome: ["Bruno", "Carvalho"],
     foto: true,
     video: true,
+    oficio: "Fundador do clube",
     marcas: [
       { valor: "1º", formato: "Individual Pro", prova: "HYROX São Paulo, out 2026", nota: "58:41", link: "https://roxlyfe.com/hyrox-sao-paulo/" },
       { valor: "1º", formato: "Dupla Pro", prova: "HYROX São Paulo, abr 2026", nota: "56:12, com Cadu Assayag", link: SP_ABRIL },
@@ -312,7 +313,6 @@ export const TIME: Atleta[] = [
     ],
     album: [{ alt: "Raphael Bedin no treino, de regata, olhando para o lado", forma: 0.563 }],
   },
-  { chave: "segantini", nome: ["Eduardo", "Segantini"] },
   { chave: "lino", nome: ["Matheus", "Lino"] },
   { chave: "marques", nome: ["Renato", "Marques"] },
   { chave: "rodrigo", nome: ["Rodrigo"] },
@@ -327,9 +327,9 @@ export function marcasDe({ marcas = [], resultado: r }: Atleta): Marca[] {
 }
 
 export const FUNDADORES = [
-  { nome: "Yann", foto: "fundador-yann", alt: "Yann de óculos escuros, com a mão aberta para a câmera" },
+  { nome: "Yann", foto: "fundador-yann", alt: "Yann de boné para trás, com um par de tênis nos ombros e a mão erguida para a câmera" },
   { nome: "Cadu", foto: "fundador-cadu", alt: "Cadu sorrindo, com o punho fechado para a câmera" },
-  { nome: "Bruno", foto: "fundador-bruno", alt: "Bruno sorrindo, de boné da HTC" },
+  { nome: "Bruno", foto: "fundador-bruno", alt: "Bruno Carvalho sorrindo na arena, com as duas mãos erguidas na altura do peito" },
 ];
 
 export function relogio(total: number) {

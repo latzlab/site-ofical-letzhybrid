@@ -136,8 +136,10 @@ button.cartao:focus-visible .cartao-foto { outline: 3px solid var(--limao); outl
 .cartao[data-espera] { color: var(--telemetria); }
 .cartao[data-espera] svg { position: absolute; top: 50%; left: 50%; width: 46%; translate: -50% -50%; color: #2e2f34; }
 .cartao[data-espera] small { position: absolute; left: 10px; bottom: 9px; font-size: 12px; line-height: 1; }
-.grade-marca { aspect-ratio: 3 / 4; align-self: start; background: var(--limao); color: var(--preto); display: grid; place-items: center; }
-.grade-marca svg { width: 62%; }
+/* A logo fecha a última linha: dois lugares no computador (14 + 2 = 16), um nas telas menores (14 + 1 = 15). */
+.grade-marca { grid-column: span 2; align-self: start; background: var(--limao); color: var(--preto); display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.grade-marca::before { content: ""; grid-area: 1 / 1; aspect-ratio: 3 / 4; }
+.grade-marca svg { grid-area: 1 / 1 / 2 / 3; place-self: center; width: 34%; }
 @media (hover: hover) {
   .grade:has(button:hover) > li:not(:hover) .cartao-foto { opacity: .42; }
   button.cartao:hover img { transform: scale(1.05); }
@@ -204,7 +206,8 @@ html:has(.ficha[open]) { overflow: hidden; }
 .fundadores ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .fundador-foto { overflow: hidden; background: var(--preto); }
 .fundador-foto img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-.fundador:nth-child(1) img { object-position: 42% 50%; }
+.fundador:nth-child(1) img { object-position: 75% 50%; }
+.fundador:nth-child(2) img { object-position: 8% 50%; }
 .fundador h3 { font-size: clamp(28px, 2.8vw, 44px); font-weight: 700; text-transform: uppercase; line-height: 1; margin: 22px 0 0; }
 
 /* ---------- HTC ---------- */
@@ -250,7 +253,8 @@ html:has(.ficha[open]) { overflow: hidden; }
 
 @media (max-width: 1100px) {
   .grade { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .grade-marca { display: none; }
+  .grade-marca { grid-column: auto; grid-template-columns: 1fr; }
+  .grade-marca svg { grid-area: 1 / 1; width: 62%; }
 }
 @media (max-width: 760px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
@@ -324,7 +328,7 @@ html:has(.ficha[open]) { overflow: hidden; }
 
   .fundadores h2 { font-size: 9.2vw; }
   .fundadores ul { grid-template-columns: 1fr; gap: 44px; }
-  .fundador-foto img { aspect-ratio: 992 / 604; }
+  .fundador-foto img { aspect-ratio: 1; }
   .htc-grade { grid-template-columns: 1fr; gap: 26px; }
   .htc-texto { margin-bottom: 10px; }
   .fecho { --s: min(104vw, 44svh); padding-top: calc(var(--s) * .86 + 28px); } /* o título começa depois do símbolo */

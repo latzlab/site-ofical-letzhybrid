@@ -40,7 +40,7 @@ npm run htc                        # vídeo da sessão da HTC
 - Precisa de macOS (o recorte do atleta usa o Apple Vision), ffmpeg e Swift. O vídeo da HTC vem do projeto do HTC Ibirapuera; outra pasta: `HTC_VIDEOS=<pasta>`.
 
 ## Atletas
-A grade mostra todos os nomes de `TIME`, em `lib/dados.ts`. Quem tem `foto: true` abre a ficha ao clicar; quem não tem aparece como "Em breve". Cada ficha tem endereço próprio, como `/#bueno`.
+A grade mostra todos os nomes de `TIME`, em `lib/dados.ts`. Quem tem `foto: true` abre a ficha ao clicar; quem não tem aparece como "Em breve". Cada ficha tem endereço próprio, como `/#bueno`. A grade fecha com 14 nomes e o quadro da logo (`.grade-marca`, em `app/globals.css`): ao mudar o número de nomes, conferir a última linha.
 
 Para completar um atleta:
 1. O atleta conclui o cadastro e autoriza o uso da imagem.

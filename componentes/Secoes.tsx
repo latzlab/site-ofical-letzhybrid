@@ -56,7 +56,7 @@ export function Fundadores() {
       <ul>
         {FUNDADORES.map((f) => (
           <li className="fundador" key={f.nome}>
-            <div className="fundador-foto"><img src={`/fotos/${f.foto}.webp`} alt={f.alt} loading="lazy" width={992} height={604} /></div>
+            <div className="fundador-foto"><img src={`/fotos/${f.foto}.webp`} alt={f.alt} loading="lazy" width={1080} height={1080} /></div>
             <h3 className="mono">{f.nome}</h3>
           </li>
         ))}
